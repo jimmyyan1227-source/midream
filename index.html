@@ -2,9 +2,13 @@
 <html lang="zh-CN" data-tone="light">
 <head>
   <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#eef1f7">
-<title>Little Archive · 梦向归档</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="梦向归档">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#eef1f6">
+<title>梦向归档</title>
 <meta name="description" content="极简液态玻璃风梦向归档与随笔空间，支持自定义壁纸、无限层级文件夹、图文备注与本地 IndexedDB 备份。">
 <meta property="og:title" content="Little Archive · 梦向归档">
 <meta property="og:description" content="极简液态玻璃风梦向归档与随笔空间，支持自定义壁纸、无限层级文件夹、图文备注与本地 IndexedDB 备份。">
@@ -186,7 +190,7 @@ svg.ico-lg{width:22px;height:22px}
   overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior-y:contain;
-  padding:calc(52px + env(safe-area-inset-top) + 14px) 18px calc(92px + env(safe-area-inset-bottom));
+  padding:calc(env(safe-area-inset-top) + 60px + 14px) 18px calc(92px + env(safe-area-inset-bottom));
 }
 .app-inner{
   max-width:1080px;
@@ -194,60 +198,56 @@ svg.ico-lg{width:22px;height:22px}
   width:100%;
 }
 
-/* Full-Width Apple-Style Edge-to-Edge Sticky/Fixed Topbar */
+/* Full-Width Flush Liquid Glass Topbar (extends seamlessly behind iOS status bar) */
 .topbar{
   position:fixed;
   top:0;
   left:0;
   right:0;
   width:100%;
+  margin:0;
   z-index:40;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  border-radius:0;
+  padding:calc(env(safe-area-inset-top) + 8px) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  border-radius:0 0 22px 22px;
   border-top:0;
   border-left:0;
   border-right:0;
   border-bottom:1px solid var(--glass-border-outer);
-  box-shadow:0 4px 20px rgba(0,0,0,0.05);
+  box-shadow:0 6px 22px rgba(0,0,0,0.06);
   flex-shrink:0;
 }
 .topbar::before{
-  border-radius:0;
+  border-radius:0 0 22px 22px;
   border-width:0 0 1px 0;
   border-color:var(--glass-border);
 }
 .topbar::after{
-  border-radius:0;
-  opacity:.28;
+  border-radius:0 0 22px 22px;
+  opacity:.30;
 }
 .topbar-inner{
   max-width:1080px;
   width:100%;
-  height:52px;
+  height:44px;
   margin:0 auto;
-  padding:0 12px 0 18px;
+  padding:0 4px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
+  gap:8px;
 }
-.brand-btn{
-  font-size:16px;
-  font-weight:600;
-  letter-spacing:-0.015em;
-  white-space:nowrap;
-  flex-shrink:0;
-  color:var(--ink);
-  height:40px;
-  display:inline-flex;
+.top-left{
+  display:flex;
   align-items:center;
-  padding-right:6px;
+  gap:4px;
+  flex-shrink:0;
 }
 .top-actions{
   display:flex;
   align-items:center;
   gap:4px;
   flex-shrink:0;
+  margin-left:auto;
 }
 .desktop-dir-btn{
   height:36px;
@@ -261,11 +261,17 @@ svg.ico-lg{width:22px;height:22px}
   gap:6px;
   white-space:nowrap;
   flex-shrink:0;
-  margin-right:4px;
   transition:background .16s var(--ease), color .16s var(--ease);
 }
 .desktop-dir-btn:hover{background:var(--glass-hover);color:var(--ink)}
 .desktop-dir-btn.active{background:var(--glass-active);color:var(--ink);font-weight:600}
+.pwa-tip{
+  margin:2px 4px 0;
+  text-align:center;
+  font-size:11.5px;
+  line-height:1.5;
+  color:var(--muted);
+}
 .icon-btn{
   width:40px;
   height:40px;
@@ -1445,7 +1451,7 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
 
 /* Desktop Balanced Layout */
 @media(min-width:860px){
-  .app{padding:calc(52px + env(safe-area-inset-top) + 22px) 26px 48px}
+  .app{padding:calc(env(safe-area-inset-top) + 60px + 20px) 26px 48px}
   .home-hero-grid{
     grid-template-columns:minmax(0, 1.18fr) minmax(0, 0.82fr);
     align-items:stretch;
@@ -1457,9 +1463,9 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
 
 /* Mobile Touch First */
 @media(max-width:859px){
-  .app{padding:calc(52px + env(safe-area-inset-top) + 12px) 14px calc(84px + env(safe-area-inset-bottom))}
-  .topbar-inner{padding:0 10px 0 16px}
-  .desktop-dir-btn{display:none}
+  .app{padding:calc(env(safe-area-inset-top) + 60px + 12px) 14px calc(84px + env(safe-area-inset-bottom))}
+  .topbar-inner{padding:0 2px;justify-content:flex-end}
+  .top-left{display:none}
   .home-side-stack{display:contents}
   .anni-card{order:1;padding:16px 18px}
   .dream-card{order:2}
@@ -1522,15 +1528,20 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
 <div class="wp-layer" id="wpLayer"></div>
 <div class="wp-scrim"></div>
 
-<!-- Full-Width Edge-to-Edge Apple-Style Liquid Glass Topbar -->
+<!-- Full-Width Flush Liquid Glass Topbar (no title text, seamless to top edge) -->
 <header class="topbar lg">
   <div class="topbar-inner">
-    <button class="brand-btn" id="brandHome" aria-label="返回首页">Little Archive</button>
-    <div class="top-actions">
+    <div class="top-left">
+      <button class="desktop-dir-btn active" id="btnTopHome" type="button" aria-label="首页">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>首页</span>
+      </button>
       <button class="desktop-dir-btn" id="btnTopDir" type="button" aria-label="打开目录">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
         <span>目录</span>
       </button>
+    </div>
+    <div class="top-actions">
       <button class="icon-btn" id="btnSearch" title="搜索 (Ctrl+K)" aria-label="搜索">
         <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
@@ -1610,6 +1621,7 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
         </section>
       </div>
     </div>
+    <p class="pwa-tip" id="pwaTip">在 iPhone Safari 点「分享 → 添加到主屏幕」后打开，可全屏沉浸使用，没有浏览器白边。</p>
   </main>
 
   <!-- WORKSPACE VIEW (All folders, nested infinitely, rich entries, essay quick composer) -->
@@ -1981,7 +1993,7 @@ function compressIfHuge(dataUrl, maxEdge = 2400, quality = 0.90) {
     img.src = dataUrl;
   });
 }
-function detectImageTone(dataUrl) {
+function detectImageMeta(dataUrl) {
   return new Promise(resolve => {
     const img = new Image();
     img.onload = () => {
@@ -1996,12 +2008,19 @@ function detectImageTone(dataUrl) {
           lum += (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
           cnt++;
         }
-        resolve((lum / cnt) > 0.56 ? 'light' : 'dark');
+        // Sample top edge row to blend Safari theme-color into wallpaper seamlessly
+        let tr = 0, tg = 0, tb = 0, tc = 0;
+        for (let i = 0; i < 24 * 4 * 3; i += 4) {
+          tr += px[i]; tg += px[i + 1]; tb += px[i + 2]; tc++;
+        }
+        const toHex = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+        const topColor = `#${toHex(tr / tc)}${toHex(tg / tc)}${toHex(tb / tc)}`;
+        resolve({ autoTone: (lum / cnt) > 0.56 ? 'light' : 'dark', topColor });
       } catch {
-        resolve('light');
+        resolve({ autoTone: 'light', topColor: null });
       }
     };
-    img.onerror = () => resolve('light');
+    img.onerror = () => resolve({ autoTone: 'light', topColor: null });
     img.src = dataUrl;
   });
 }
@@ -2113,7 +2132,9 @@ function applyVisualTheme() {
   const tone = getEffectiveTone();
   document.documentElement.setAttribute('data-tone', tone);
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', tone === 'dark' ? '#12141c' : '#eef1f6');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', wallpaperData?.topColor || (tone === 'dark' ? '#12141c' : '#eef1f6'));
+  }
 
   const wpEl = $('wpLayer');
   if (wallpaperData?.data) {
@@ -2300,15 +2321,19 @@ function renderHome() {
 /* ==================== NAVIGATION ==================== */
 function updateBottomNav() {
   ['navHome', 'navDir', 'navEssay', 'navNew'].forEach(id => $(id).classList.remove('active'));
+  const topHome = $('btnTopHome');
   const topDir = $('btnTopDir');
   if (ui.view === 'home') {
     $('navHome').classList.add('active');
+    topHome?.classList.add('active');
     topDir?.classList.remove('active');
   } else if (isInEssayModule(ui.current)) {
     $('navEssay').classList.add('active');
+    topHome?.classList.remove('active');
     topDir?.classList.add('active');
   } else {
     $('navDir').classList.add('active');
+    topHome?.classList.remove('active');
     topDir?.classList.add('active');
   }
 }
@@ -3769,7 +3794,7 @@ function openDreamLightbox() {
 /* ==================== GLOBAL BINDINGS ==================== */
 function bindEvents() {
   // Topbar
-  $('brandHome').onclick = goHome;
+  $('btnTopHome').onclick = goHome;
   $('btnSearch').onclick = openSearchModal;
   $('btnWallpaper').onclick = openWallpaperModal;
   $('btnBackup').onclick = openBackupModal;
@@ -3899,8 +3924,8 @@ function bindEvents() {
     try {
       const raw = await readAsDataURL(file);
       const data = await compressIfHuge(raw, 2400, 0.90);
-      const autoTone = await detectImageTone(data);
-      wallpaperData = { data, name: file.name, autoTone, updated: Date.now() };
+      const { autoTone, topColor } = await detectImageMeta(data);
+      wallpaperData = { data, name: file.name, autoTone, topColor, updated: Date.now() };
       // Set sensible default glass opacity for the detected tone if still using auto
       if (state.prefs.tone === 'auto') {
         state.prefs.glassOpacity = autoTone === 'dark' ? 0.14 : 0.26;
@@ -4013,6 +4038,9 @@ async function init() {
     state = createDefaultState();
     showToast('当前环境不支持 IndexedDB，数据仅本次会话有效');
   }
+  // Hide "Add to Home Screen" tip when already opened in full-screen standalone mode
+  const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (isStandalone && $('pwaTip')) $('pwaTip').hidden = true;
   applyVisualTheme();
   bindEvents();
   renderHome();
