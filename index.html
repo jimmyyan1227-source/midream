@@ -115,10 +115,12 @@ html[data-tone="dark"]{
 
 *,*::before,*::after{box-sizing:border-box}
 html,body{
-  height:100dvh;
-  max-height:100dvh;
+  min-height:100vh;
+  min-height:100dvh;
+  min-height:100lvh;
   margin:0;
-  overflow:hidden;
+  padding:0;
+  overflow-x:clip;
   touch-action:manipulation;
   -webkit-text-size-adjust:100%;
 }
@@ -129,17 +131,26 @@ body{
   background:transparent;
   -webkit-font-smoothing:antialiased;
   text-shadow:var(--text-shadow);
+  display:flex;
+  flex-direction:column;
 }
 
-/* Wallpaper Canvas Layers */
+/* Wallpaper Canvas Layers (full physical viewport including top/bottom safe areas) */
 .wp-layer{
   position:fixed;
-  inset:0;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  width:100%;
+  min-height:100vh;
+  min-height:100lvh;
   z-index:-3;
   background:var(--canvas-bg);
   background-size:cover;
   background-position:center;
   background-repeat:no-repeat;
+  pointer-events:none;
   transition:background-image .35s var(--ease);
 }
 .wp-layer.has-wp{
@@ -147,7 +158,13 @@ body{
 }
 .wp-scrim{
   position:fixed;
-  inset:0;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  width:100%;
+  min-height:100vh;
+  min-height:100lvh;
   z-index:-2;
   pointer-events:none;
   background:rgba(var(--scrim-color), var(--scrim-alpha));
@@ -218,20 +235,24 @@ svg.ico-lg{width:22px;height:22px}
   opacity:.42;
 }
 
-/* App Scroll Shell (locked to 100dvh so soft keyboard never stretches topbar/page) */
+/* App Shell (stretches naturally top-to-bottom across full viewport height) */
 .app{
   position:relative;
-  height:100dvh;
-  overflow-y:auto;
-  overflow-x:hidden;
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;
-  padding:calc(env(safe-area-inset-top) + 60px + 14px) 18px calc(92px + env(safe-area-inset-bottom));
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-height:100dvh;
+  min-height:100lvh;
+  padding:calc(env(safe-area-inset-top) + 56px + 12px) 18px calc(92px + env(safe-area-inset-bottom));
 }
 .app-inner{
   max-width:1080px;
   margin:0 auto;
   width:100%;
+  flex:1;
+  display:flex;
+  flex-direction:column;
 }
 
 /* Full-Width Flush Liquid Glass Topbar (extends seamlessly behind iOS status bar) */
@@ -243,7 +264,7 @@ svg.ico-lg{width:22px;height:22px}
   width:100%;
   margin:0;
   z-index:40;
-  padding:calc(env(safe-area-inset-top) + 8px) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  padding:calc(env(safe-area-inset-top) + 6px) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
   border-radius:0 0 22px 22px;
   border-top:0;
   border-left:0;
@@ -264,7 +285,7 @@ svg.ico-lg{width:22px;height:22px}
 .topbar-inner{
   max-width:1080px;
   width:100%;
-  height:44px;
+  height:42px;
   margin:0 auto;
   padding:0 4px;
   display:flex;
@@ -327,19 +348,6 @@ svg.ico-lg{width:22px;height:22px}
 }
 .icon-btn:hover{background:var(--glass-btn-hover);border-color:var(--glass-btn-border);color:var(--ink)}
 .icon-btn:active{transform:scale(0.94)}
-.icon-btn.primary-dot{
-  background:var(--glass-btn-primary-bg);
-  color:var(--ink);
-  border:1px solid var(--glass-btn-primary-border);
-  box-shadow:var(--glass-btn-primary-shadow);
-  backdrop-filter:blur(18px) saturate(160%);
-  -webkit-backdrop-filter:blur(18px) saturate(160%);
-}
-.icon-btn.primary-dot:hover{
-  background:var(--glass-btn-hover);
-  border-color:var(--glass-btn-primary-border);
-  color:var(--ink);
-}
 
 /* Buttons (Strictly Liquid Glass — no solid black/white fills) */
 .btn{
@@ -396,11 +404,13 @@ svg.ico-lg{width:22px;height:22px}
 
 /* ========== HOME VIEW (Strictly 3 clean parts: Anniversary, Dream Photo, Note Box) ========== */
 .home-stage{
+  flex:1;
   display:flex;
   flex-direction:column;
   gap:14px;
 }
 .home-hero-grid{
+  flex:1;
   display:grid;
   grid-template-columns:1fr;
   gap:14px;
@@ -689,8 +699,8 @@ svg.ico-lg{width:22px;height:22px}
   border-radius:var(--radius-xl);
   padding:16px 12px;
   position:sticky;
-  top:0;
-  max-height:calc(100dvh - 52px - env(safe-area-inset-top) - 44px);
+  top:calc(env(safe-area-inset-top) + 68px);
+  max-height:calc(100dvh - env(safe-area-inset-top) - 96px);
   overflow:auto;
 }
 .side-head{
@@ -1529,29 +1539,37 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
 
 /* Desktop Balanced Layout */
 @media(min-width:860px){
-  .app{padding:calc(env(safe-area-inset-top) + 60px + 20px) 26px 48px}
+  .app{padding:calc(env(safe-area-inset-top) + 56px + 20px) 26px 48px}
   .home-hero-grid{
     grid-template-columns:minmax(0, 1.18fr) minmax(0, 0.82fr);
     align-items:stretch;
   }
-  .dream-frame{aspect-ratio:auto;min-height:390px;height:100%}
+  .dream-frame{aspect-ratio:auto;min-height:420px;height:100%}
   .note-card{flex:1;justify-content:space-between}
   .toast{bottom:28px}
 }
 
 /* Mobile Touch First */
 @media(max-width:859px){
-  .app{padding:calc(env(safe-area-inset-top) + 60px + 12px) 14px calc(env(safe-area-inset-bottom) + 84px)}
+  .app{padding:calc(env(safe-area-inset-top) + 54px + 12px) 14px calc(env(safe-area-inset-bottom) + 84px)}
   .topbar-inner{padding:0 2px;justify-content:flex-end}
   .top-left{display:none}
+  .home-hero-grid{
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    gap:14px;
+  }
   .home-side-stack{display:contents}
-  .anni-card{order:1;padding:16px 18px}
-  .dream-card{order:2}
-  .note-card{order:3;padding:14px 16px}
-  .workspace{grid-template-columns:1fr}
+  .anni-card{order:1;padding:18px 20px;flex-shrink:0}
+  .dream-card{order:2;flex:1;min-height:260px}
+  .dream-frame{flex:1;width:100%;height:100%;min-height:246px;aspect-ratio:auto}
+  .note-card{order:3;padding:16px 18px;flex-shrink:0}
+  .pwa-tip{flex-shrink:0}
+  .workspace{grid-template-columns:1fr;flex:1}
   .sidebar{display:none}
   .mobile-tree-btn{display:inline-flex}
-  .main-panel{padding:14px;min-height:380px}
+  .main-panel{padding:14px;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 160px)}
   .item-grid{grid-template-columns:repeat(2, minmax(0, 1fr));gap:9px}
   .modal-backdrop{align-items:flex-end;padding:0}
   .modal{
@@ -1563,7 +1581,7 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
   }
   .modal.compact{width:100%}
   .toast{bottom:calc(env(safe-area-inset-bottom) + 74px)}
-  /* Flush Edge-to-Edge Liquid Glass Bottom Navigation (no bottom gray/white gap) */
+  /* Flush Edge-to-Edge Liquid Glass Bottom Navigation (matching screenshot 2, zero bottom gap) */
   .bottom-nav{
     position:fixed;
     left:0;
@@ -1582,7 +1600,7 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
     grid-template-columns:repeat(4, 1fr);
     align-items:center;
     gap:4px;
-    padding:8px max(10px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) max(10px, env(safe-area-inset-left));
+    padding:7px max(8px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 7px) max(8px, env(safe-area-inset-left));
     touch-action:manipulation;
   }
   .bottom-nav::before{
@@ -1650,7 +1668,7 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
       <button class="icon-btn" id="btnBackup" title="备份与导入" aria-label="备份与导入">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
       </button>
-      <button class="icon-btn primary-dot" id="btnQuickNew" title="新建" aria-label="新建">
+      <button class="icon-btn" id="btnQuickNew" title="新建" aria-label="新建">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </div>
@@ -2443,7 +2461,7 @@ function goHome() {
   ui.selected.clear();
   $('homeView').hidden = false;
   $('workspaceView').hidden = true;
-  $('appScroll')?.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0 });
   renderHome();
   updateBottomNav();
 }
@@ -2457,7 +2475,7 @@ function openFolder(folderId) {
   folderPath(ui.current).forEach(p => ui.expanded.add(p.id));
   $('homeView').hidden = true;
   $('workspaceView').hidden = false;
-  $('appScroll')?.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0 });
   renderWorkspace();
   updateBottomNav();
 }
