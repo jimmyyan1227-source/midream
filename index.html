@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-tone="light">
 <head>
   <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#eef1f7">
 <title>Little Archive · 梦向归档</title>
 <meta name="description" content="极简液态玻璃风梦向归档与随笔空间，支持自定义壁纸、无限层级文件夹、图文备注与本地 IndexedDB 备份。">
@@ -92,17 +92,21 @@ html[data-tone="dark"]{
 }
 
 *,*::before,*::after{box-sizing:border-box}
-html{min-height:100%;background:var(--canvas);-webkit-text-size-adjust:100%}
-body{
+html,body{
+  height:100dvh;
+  max-height:100dvh;
   margin:0;
-  min-height:100vh;
-  min-height:100dvh;
+  overflow:hidden;
+  touch-action:manipulation;
+  -webkit-text-size-adjust:100%;
+}
+html{background:var(--canvas)}
+body{
   color:var(--ink);
   font:15px/1.55 var(--font-sans);
   background:transparent;
   -webkit-font-smoothing:antialiased;
   text-shadow:var(--text-shadow);
-  overflow-x:hidden;
 }
 
 /* Wallpaper Canvas Layers */
@@ -128,7 +132,8 @@ body{
   transition:background .25s var(--ease);
 }
 
-button,input,textarea,select{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit;touch-action:manipulation}
+input,textarea,select,[contenteditable]{font-size:16px !important;touch-action:manipulation}
 button{cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable]:focus-visible{
   outline:2px solid var(--focus-ring);
@@ -173,38 +178,70 @@ svg.ico-lg{width:22px;height:22px}
   opacity:.42;
 }
 
-/* App Shell */
+/* App Scroll Shell (locked to 100dvh so soft keyboard never stretches topbar/page) */
 .app{
+  position:relative;
+  height:100dvh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  padding:calc(52px + env(safe-area-inset-top) + 14px) 18px calc(92px + env(safe-area-inset-bottom));
+}
+.app-inner{
   max-width:1080px;
   margin:0 auto;
-  padding:14px 18px 96px;
+  width:100%;
 }
 
-/* Compact Sticky Topbar */
+/* Full-Width Apple-Style Edge-to-Edge Sticky/Fixed Topbar */
 .topbar{
-  position:sticky;
-  top:max(10px, env(safe-area-inset-top));
-  z-index:20;
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  width:100%;
+  z-index:40;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  border-radius:0;
+  border-top:0;
+  border-left:0;
+  border-right:0;
+  border-bottom:1px solid var(--glass-border-outer);
+  box-shadow:0 4px 20px rgba(0,0,0,0.05);
+  flex-shrink:0;
+}
+.topbar::before{
+  border-radius:0;
+  border-width:0 0 1px 0;
+  border-color:var(--glass-border);
+}
+.topbar::after{
+  border-radius:0;
+  opacity:.28;
+}
+.topbar-inner{
+  max-width:1080px;
+  width:100%;
   height:52px;
+  margin:0 auto;
+  padding:0 12px 0 18px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
-  padding:0 8px 0 18px;
-  margin-bottom:18px;
-  border-radius:999px;
+  gap:10px;
 }
 .brand-btn{
-  font-size:15px;
+  font-size:16px;
   font-weight:600;
-  letter-spacing:-0.01em;
+  letter-spacing:-0.015em;
   white-space:nowrap;
   flex-shrink:0;
   color:var(--ink);
-  min-height:40px;
+  height:40px;
   display:inline-flex;
   align-items:center;
-  padding-right:8px;
+  padding-right:6px;
 }
 .top-actions{
   display:flex;
@@ -212,6 +249,23 @@ svg.ico-lg{width:22px;height:22px}
   gap:4px;
   flex-shrink:0;
 }
+.desktop-dir-btn{
+  height:36px;
+  padding:0 13px;
+  border-radius:999px;
+  font-size:13.5px;
+  font-weight:500;
+  color:var(--ink-2);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+  flex-shrink:0;
+  margin-right:4px;
+  transition:background .16s var(--ease), color .16s var(--ease);
+}
+.desktop-dir-btn:hover{background:var(--glass-hover);color:var(--ink)}
+.desktop-dir-btn.active{background:var(--glass-active);color:var(--ink);font-weight:600}
 .icon-btn{
   width:40px;
   height:40px;
@@ -274,7 +328,7 @@ svg.ico-lg{width:22px;height:22px}
 .btn.danger:hover{background:rgba(217,72,88,0.18)}
 .btn.sm{min-height:34px;padding:0 12px;font-size:12.5px;border-radius:10px}
 
-/* ========== HOME VIEW (Minimal 3 parts + 3 uniform modules) ========== */
+/* ========== HOME VIEW (Strictly 3 clean parts: Anniversary, Dream Photo, Note Box) ========== */
 .home-stage{
   display:flex;
   flex-direction:column;
@@ -513,10 +567,10 @@ svg.ico-lg{width:22px;height:22px}
   border-top:1px solid var(--divider);
 }
 .note-role-btn{
-  min-height:36px;
-  padding:0 10px;
+  min-height:40px;
+  padding:0 11px;
   border-radius:10px;
-  font-size:12px;
+  font-size:12.5px;
   font-weight:500;
   color:var(--ink-2);
   background:var(--glass-input);
@@ -530,18 +584,19 @@ svg.ico-lg{width:22px;height:22px}
 .note-compose input{
   flex:1;
   min-width:0;
-  height:36px;
+  height:40px;
   border:1px solid var(--glass-border-outer);
   background:var(--glass-input);
   border-radius:10px;
   padding:0 11px;
-  font-size:13px;
+  font-size:16px;
+  line-height:1.3;
   color:var(--ink);
 }
 .note-compose input::placeholder{color:var(--muted-2)}
 .note-send{
-  width:36px;
-  height:36px;
+  width:40px;
+  height:40px;
   border-radius:10px;
   display:grid;
   place-items:center;
@@ -551,55 +606,6 @@ svg.ico-lg{width:22px;height:22px}
   transition:transform .15s var(--ease), opacity .15s;
 }
 .note-send:active{transform:scale(0.92)}
-
-/* 3 Uniform Core Modules Row */
-.core-modules{
-  display:grid;
-  grid-template-columns:repeat(3, minmax(0, 1fr));
-  gap:12px;
-}
-.mod-card{
-  border-radius:var(--radius-lg);
-  padding:16px 14px;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:space-between;
-  min-height:112px;
-  text-align:left;
-  cursor:pointer;
-  transition:transform .18s var(--ease), background .18s var(--ease);
-}
-.mod-card:hover{transform:translateY(-2px);background:var(--glass-hover)}
-.mod-card:active{transform:scale(0.97)}
-.mod-icon{
-  width:34px;
-  height:34px;
-  border-radius:10px;
-  display:grid;
-  place-items:center;
-  background:var(--glass-input);
-  color:var(--ink);
-  margin-bottom:12px;
-}
-.mod-card h3{
-  margin:0;
-  font-size:14.5px;
-  font-weight:600;
-  letter-spacing:-0.01em;
-  color:var(--ink);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  max-width:100%;
-}
-.mod-count{
-  margin-top:2px;
-  font-size:12px;
-  color:var(--muted);
-  font-variant-numeric:tabular-nums;
-  white-space:nowrap;
-}
 
 /* ========== WORKSPACE VIEW ========== */
 .workspace{
@@ -612,8 +618,8 @@ svg.ico-lg{width:22px;height:22px}
   border-radius:var(--radius-xl);
   padding:16px 12px;
   position:sticky;
-  top:76px;
-  max-height:calc(100dvh - 104px);
+  top:0;
+  max-height:calc(100dvh - 52px - env(safe-area-inset-top) - 44px);
   overflow:auto;
 }
 .side-head{
@@ -775,13 +781,13 @@ svg.ico-lg{width:22px;height:22px}
 }
 .essay-composer textarea{
   width:100%;
-  min-height:66px;
+  min-height:76px;
   resize:vertical;
   border:1px solid var(--glass-border-outer);
   background:var(--glass-input);
   border-radius:11px;
-  padding:9px 11px;
-  font-size:13.5px;
+  padding:10px 12px;
+  font-size:16px;
   line-height:1.5;
   color:var(--ink);
 }
@@ -796,7 +802,7 @@ svg.ico-lg{width:22px;height:22px}
   display:flex;
   align-items:center;
   gap:6px;
-  font-size:12px;
+  font-size:12.5px;
   color:var(--muted);
   flex:1;
   min-width:170px;
@@ -805,12 +811,12 @@ svg.ico-lg{width:22px;height:22px}
   flex:1;
   min-width:0;
   max-width:260px;
-  min-height:34px;
+  min-height:40px;
   border-radius:9px;
   border:1px solid var(--glass-border-outer);
   background:var(--glass-strong);
-  padding:0 9px;
-  font-size:12.5px;
+  padding:0 10px;
+  font-size:16px;
   color:var(--ink);
 }
 
@@ -1026,12 +1032,12 @@ svg.ico-lg{width:22px;height:22px}
 .field textarea,
 .field select{
   width:100%;
-  min-height:42px;
+  min-height:44px;
   border:1px solid var(--glass-border-outer);
   background:var(--glass-input);
   border-radius:12px;
   padding:9px 12px;
-  font-size:14px;
+  font-size:16px;
   color:var(--ink);
   transition:border-color .15s, background .15s;
 }
@@ -1088,7 +1094,7 @@ svg.ico-lg{width:22px;height:22px}
   border-radius:0 0 12px 12px;
   background:var(--glass-input);
   padding:12px;
-  font-size:14px;
+  font-size:16px;
   line-height:1.65;
   color:var(--ink);
   outline:none;
@@ -1139,9 +1145,9 @@ svg.ico-lg{width:22px;height:22px}
 }
 .img-manage-card input{
   width:100%;
-  min-height:32px !important;
-  padding:5px 8px !important;
-  font-size:12px !important;
+  min-height:38px !important;
+  padding:6px 9px !important;
+  font-size:16px !important;
   border-radius:8px !important;
 }
 .img-manage-actions{
@@ -1193,7 +1199,7 @@ svg.ico-lg{width:22px;height:22px}
   border:1px solid var(--glass-border-outer);
   background:var(--glass-input);
   padding:0 14px 0 40px;
-  font-size:15px;
+  font-size:16px;
   color:var(--ink);
 }
 .search-tabs{
@@ -1439,22 +1445,21 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
 
 /* Desktop Balanced Layout */
 @media(min-width:860px){
-  .app{padding:18px 26px 48px}
+  .app{padding:calc(52px + env(safe-area-inset-top) + 22px) 26px 48px}
   .home-hero-grid{
     grid-template-columns:minmax(0, 1.18fr) minmax(0, 0.82fr);
     align-items:stretch;
   }
-  .dream-frame{aspect-ratio:auto;min-height:360px;height:100%}
+  .dream-frame{aspect-ratio:auto;min-height:390px;height:100%}
   .note-card{flex:1;justify-content:space-between}
-  .mod-card{padding:20px 20px;min-height:118px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
-  .mod-icon{width:40px;height:40px;margin-bottom:0;border-radius:12px}
   .toast{bottom:28px}
 }
 
 /* Mobile Touch First */
 @media(max-width:859px){
-  .app{padding:10px 14px calc(86px + env(safe-area-inset-bottom))}
-  .topbar{margin-bottom:14px;padding:0 6px 0 14px}
+  .app{padding:calc(52px + env(safe-area-inset-top) + 12px) 14px calc(84px + env(safe-area-inset-bottom))}
+  .topbar-inner{padding:0 10px 0 16px}
+  .desktop-dir-btn{display:none}
   .home-side-stack{display:contents}
   .anni-card{order:1;padding:16px 18px}
   .dream-card{order:2}
@@ -1464,13 +1469,10 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
   .mobile-tree-btn{display:inline-flex}
   .main-panel{padding:14px;min-height:380px}
   .item-grid{grid-template-columns:repeat(2, minmax(0, 1fr));gap:9px}
-  .core-modules{gap:9px}
-  .mod-card{padding:14px 11px;min-height:104px}
-  .mod-card h3{font-size:13.5px}
   .modal-backdrop{align-items:flex-end;padding:0}
   .modal{
     width:100%;
-    max-height:90dvh;
+    max-height:88dvh;
     border-radius:24px 24px 0 0;
     animation:sheetUp .24s var(--ease);
     padding-bottom:env(safe-area-inset-bottom);
@@ -1488,6 +1490,7 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
     grid-template-columns:repeat(4, 1fr);
     align-items:center;
     padding:0 6px;
+    touch-action:manipulation;
   }
   .bnav-btn{
     display:flex;
@@ -1519,11 +1522,15 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
 <div class="wp-layer" id="wpLayer"></div>
 <div class="wp-scrim"></div>
 
-<div class="app">
-  <!-- Clean Compact Top Bar -->
-  <header class="topbar lg">
+<!-- Full-Width Edge-to-Edge Apple-Style Liquid Glass Topbar -->
+<header class="topbar lg">
+  <div class="topbar-inner">
     <button class="brand-btn" id="brandHome" aria-label="返回首页">Little Archive</button>
     <div class="top-actions">
+      <button class="desktop-dir-btn" id="btnTopDir" type="button" aria-label="打开目录">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+        <span>目录</span>
+      </button>
       <button class="icon-btn" id="btnSearch" title="搜索 (Ctrl+K)" aria-label="搜索">
         <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
@@ -1537,9 +1544,12 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <!-- HOME VIEW: Strictly 3 clean parts + 3 uniform core modules -->
+<div class="app" id="appScroll">
+  <div class="app-inner">
+  <!-- HOME VIEW: Strictly 3 clean parts (Anniversary, Dream Photo, Note Box) -->
   <main id="homeView" class="home-stage">
     <div class="home-hero-grid">
       <!-- Part 2 (Left on Desktop, 2nd on Mobile via CSS order) -->
@@ -1600,39 +1610,6 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
         </section>
       </div>
     </div>
-
-    <!-- 3 Uniform Core Module Entries -->
-    <nav class="core-modules" aria-label="核心模块">
-      <button class="mod-card lg" id="modImages" type="button">
-        <div class="mod-icon">
-          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>
-        </div>
-        <div>
-          <h3>图片归档</h3>
-          <div class="mod-count" id="cntImages">0 项</div>
-        </div>
-      </button>
-
-      <button class="mod-card lg" id="modDirectory" type="button">
-        <div class="mod-icon">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
-        </div>
-        <div>
-          <h3>档案目录</h3>
-          <div class="mod-count" id="cntDirectory">0 项</div>
-        </div>
-      </button>
-
-      <button class="mod-card lg" id="modEssays" type="button">
-        <div class="mod-icon">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        </div>
-        <div>
-          <h3>随笔记录</h3>
-          <div class="mod-count" id="cntEssays">0 项</div>
-        </div>
-      </button>
-    </nav>
   </main>
 
   <!-- WORKSPACE VIEW (All folders, nested infinitely, rich entries, essay quick composer) -->
@@ -1704,6 +1681,7 @@ mark.hl{background:var(--rose-soft);color:var(--ink);border-radius:4px;padding:0
       <div class="item-grid" id="itemGrid"></div>
     </div>
   </section>
+  </div>
 </div>
 
 <!-- Mobile Floating Liquid Glass Bottom Nav -->
@@ -2310,30 +2288,28 @@ function renderNotePreview() {
 }
 
 function renderHomeCounts() {
-  const imgRoot = findRootByName('图片');
-  const essayRoot = findRootByName('随笔记录');
-  const totalAll = countAllEntries();
-  $('cntImages').textContent = `${countEntriesDeep(imgRoot)} 项`;
-  $('cntDirectory').textContent = `${state.roots.length} 类 · ${totalAll} 项`;
-  $('cntEssays').textContent = `${countEntriesDeep(essayRoot) + (state.notes?.length || 0)} 项`;
+  // Home no longer renders duplicate module cards; all modules live inside 目录.
 }
 
 function renderHome() {
   renderAnniversary();
   renderDreamCard();
   renderNotePreview();
-  renderHomeCounts();
 }
 
 /* ==================== NAVIGATION ==================== */
 function updateBottomNav() {
   ['navHome', 'navDir', 'navEssay', 'navNew'].forEach(id => $(id).classList.remove('active'));
+  const topDir = $('btnTopDir');
   if (ui.view === 'home') {
     $('navHome').classList.add('active');
+    topDir?.classList.remove('active');
   } else if (isInEssayModule(ui.current)) {
     $('navEssay').classList.add('active');
+    topDir?.classList.add('active');
   } else {
     $('navDir').classList.add('active');
+    topDir?.classList.add('active');
   }
 }
 
@@ -2343,6 +2319,7 @@ function goHome() {
   ui.selected.clear();
   $('homeView').hidden = false;
   $('workspaceView').hidden = true;
+  $('appScroll')?.scrollTo({ top: 0 });
   renderHome();
   updateBottomNav();
 }
@@ -2356,6 +2333,7 @@ function openFolder(folderId) {
   folderPath(ui.current).forEach(p => ui.expanded.add(p.id));
   $('homeView').hidden = true;
   $('workspaceView').hidden = false;
+  $('appScroll')?.scrollTo({ top: 0 });
   renderWorkspace();
   updateBottomNav();
 }
@@ -3830,16 +3808,8 @@ function bindEvents() {
     showToast('已记下小纸条', '归档', () => openArchiveNoteModal(note));
   });
 
-  // 3 Uniform Core Modules
-  $('modImages').onclick = () => {
-    const f = findRootByName('图片');
-    openFolder(f ? f.id : ROOT_VIRTUAL);
-  };
-  $('modDirectory').onclick = () => openFolder(ROOT_VIRTUAL);
-  $('modEssays').onclick = () => {
-    const f = findRootByName('随笔记录');
-    openFolder(f ? f.id : ROOT_VIRTUAL);
-  };
+  // Desktop directory button in topbar (all categories live inside 目录)
+  $('btnTopDir').onclick = () => openFolder(ROOT_VIRTUAL);
 
   // Bottom Mobile Nav
   $('navHome').onclick = goHome;
